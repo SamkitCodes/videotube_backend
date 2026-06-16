@@ -46,7 +46,6 @@ const getVideoComments = asyncHandler(async (req, res) => {
 });
 
 const addComment = asyncHandler(async (req, res) => {
-
   const { videoId } = req.params;
   const { text } = req.body;
 
@@ -61,22 +60,21 @@ const addComment = asyncHandler(async (req, res) => {
   try {
     const comment = await Comment.create({
       content: text,
-      video = videoId,
-      owner = req.user._id,
+      video: videoId,
+      owner: req.user._id,
     });
   } catch (error) {
     throw new ApiError(500, "Failed to add comment");
   }
 
-  return 
-    res
+  return;
+  res
     .status(200)
     .json(new ApiResponse(200, comment, "Comment added successfully"));
 });
 
 const updateComment = asyncHandler(async (req, res) => {
   // TODO: update a comment
-
 
   const { commentId } = req.params;
   const { newText } = req.body;
@@ -89,17 +87,17 @@ const updateComment = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Comment text is required");
   }
 
-  try{
+  try {
     const updatedComment = await comment.findOneAndUpdate(
-      {_id: commentId},
+      { _id: commentId },
       {
         $set: {
           content: newText,
-        }
+        },
       },
-      { new: true}
-    )
-  }catch(error){
+      { new: true },
+    );
+  } catch (error) {
     throw new ApiError(500, "Failed to update comment");
   }
 
@@ -110,47 +108,33 @@ const updateComment = asyncHandler(async (req, res) => {
   }
 
   return res
-  .status(200)
-  .json(
-    new ApiResponse(
-      200, 
-      updatedComment,
-      "Comment updated successfully"
-    )
-  )
+    .status(200)
+    .json(new ApiResponse(200, updatedComment, "Comment updated successfully"));
 });
 
 const deleteComment = asyncHandler(async (req, res) => {
+  const { commentId } = req.params;
 
-  const {commentId} = req.params;
-
-  if(!mongoose.Types.ObjectId.isValid(commentId)){
+  if (!mongoose.Types.ObjectId.isValid(commentId)) {
     throw new ApiError(400, "Invalid comment ID");
   }
 
-  try{
+  try {
     const deletedComment = await Comment.findByIdAndDelete(commentId);
 
-    if(!deletedComment){
+    if (!deletedComment) {
       throw new ApiError(404, "Comment not found");
     }
 
     console.log("Deleted comment:", deletedComment);
-
-  }catch(error){
+  } catch (error) {
     console.error("Error deleting comment:", error);
     throw new ApiError(500, "Failed to delete comment");
   }
 
   return res
-  .status(200)
-  .json(
-    new ApiResponse(
-      200,
-      deletedComment,
-      "Comment deleted successfully"
-    )
-  )
+    .status(200)
+    .json(new ApiResponse(200, deletedComment, "Comment deleted successfully"));
 });
 
 export { getVideoComments, addComment, updateComment, deleteComment };
